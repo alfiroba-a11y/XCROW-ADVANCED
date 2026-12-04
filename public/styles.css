@@ -32,6 +32,19 @@
 .nav-icon{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;height:19px;width:19px;flex:0 0 19px}
 #member-menu-toggle .nav-icon{height:20px;width:20px}
 
+/* Consistent WhatsApp-style chat rows across escrow and support conversations. */
+.chat-row{align-items:flex-end;display:flex;gap:8px;margin:9px 0;max-width:100%}
+.chat-row.mine{flex-direction:row-reverse}
+.chat-avatar{align-items:center;background:#eaf0f7;border:1px solid #dce5ef;border-radius:50%;display:inline-flex;flex:0 0 30px;font-size:17px;height:30px;justify-content:center;width:30px}
+.chat-row.mine .chat-avatar{background:#e8f1ff}
+.chat-bubble{background:#fff;border:1px solid #e1e8f1;border-radius:14px 14px 14px 4px;box-shadow:0 4px 12px #1d35520b;max-width:min(82%,620px);min-width:60px;padding:9px 12px}
+.chat-row.mine .chat-bubble{background:#e9f4ff;border-color:#c9e3f7;border-radius:14px 14px 4px 14px}
+.chat-bubble>b{color:#174b78;display:block;font-size:11px;margin-bottom:3px}
+.chat-bubble>b.chat-support-name{color:#dc2626!important}
+.chat-bubble .chat-body{display:block;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+.chat-bubble>small{color:#8290a2;display:block;font-size:9px;margin-top:5px;text-align:right}
+@media(max-width:700px){.chat-row{gap:6px}.chat-avatar{flex-basis:27px;height:27px;width:27px}.chat-bubble{max-width:calc(100% - 35px);padding:8px 10px}}
+
 /* Public header keeps account actions visible in the mobile header. */
 header>.public-links{display:flex;gap:23px;margin-left:auto}
 header>.header-actions{align-items:center;display:flex;flex:0 0 auto;margin-left:0}
