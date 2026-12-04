@@ -44,6 +44,11 @@
 .chat-bubble .chat-body{display:block;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
 .chat-bubble>small{color:#8290a2;display:block;font-size:9px;margin-top:5px;text-align:right}
 @media(max-width:700px){.chat-row{gap:6px}.chat-avatar{flex-basis:27px;height:27px;width:27px}.chat-bubble{max-width:calc(100% - 35px);padding:8px 10px}}
+.topup-dialog{border:0;border-radius:14px;max-height:calc(100dvh - 28px);max-width:min(520px,calc(100vw - 28px));overflow:auto;padding:0;width:100%}
+.topup-dialog::backdrop{background:#0f172a88;backdrop-filter:blur(3px)}
+.topup-dialog .topup-form{padding:24px}
+.topup-dialog .topup-qr{background:#fff;border:1px solid #e2e8f0;border-radius:10px;display:block;height:180px;margin:14px auto;object-fit:contain;padding:8px;width:180px}
+.topup-dialog .topup-address{background:#f1f5f9;border-radius:7px;display:block;overflow-wrap:anywhere;padding:10px}
 
 /* Public header keeps account actions visible in the mobile header. */
 header>.public-links{display:flex;gap:23px;margin-left:auto}
