@@ -59,7 +59,7 @@ const hashbackWebhookUrl = String(process.env.HASHPAY_WEBHOOK_URL || process.env
 async function fundPayment(deal, payment, { reference, providerId } = {}) {
   if (!deal || !payment || payment.status === 'paid') return false;
   if (payment.topUp) {
-    if (['Released', 'Refunded', 'Closed'].includes(deal.status)) return false;
+    if (['Released', 'Refunded', 'Closed', 'Completed'].includes(deal.status)) return false;
     const added = Number(payment.amount || 0);
     const update = { $set: { 'payments.$.status': 'paid', 'payments.$.paidAt': new Date(), 'payments.$.amountApplied': true }, $inc: { amount: added, 'fee.buyerTotal': added, 'fee.sellerReceives': added } };
     if (reference) update.$set['payments.$.reference'] = String(reference);
@@ -270,8 +270,8 @@ app.post('/api/deals/:id/top-ups', requireDatabase, auth, async (req, res) => {
   const amount = Number(req.body?.amount);
   const chain = String(req.body?.chain || '');
   if (!deal || !isMember(deal, req.user.id)) return res.status(404).json({ error: 'Escrow not found.' });
-  if (deal.status !== 'Funded' || !deal.payments.some(payment => payment.status === 'paid')) return res.status(409).json({ error: 'Top-ups are available while the escrow is funded.' });
-  if (myRole(deal, req.user.id) !== deal.depositRole) return res.status(403).json({ error: `The ${deal.depositRole} starts escrow top-ups.` });
+  if (['Released', 'Refunded', 'Closed', 'Completed'].includes(deal.status) || !deal.payments.some(payment => payment.status === 'paid')) return res.status(409).json({ error: 'Top-ups are available while escrow funds are still held.' });
+  if (!['buyer', 'seller'].includes(myRole(deal, req.user.id))) return res.status(403).json({ error: 'Only the buyer or seller can add funds to this escrow.' });
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || (deal.currency === 'KES' && !Number.isInteger(amount)) || (deal.currency === 'USDT' && Math.round(amount * 100) !== amount * 100)) return res.status(400).json({ error: deal.currency === 'KES' ? 'Enter a whole-number M-Pesa top-up amount.' : 'Enter a valid USDT top-up amount with up to two decimal places.' });
   if (deal.payments.some(payment => payment.topUp && payment.status === 'pending')) return res.status(409).json({ error: 'A top-up is already awaiting confirmation for this escrow.' });
   const currentTotal = Number(deal.fee?.buyerTotal ?? deal.amount ?? 0);
