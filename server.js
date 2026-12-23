@@ -136,10 +136,11 @@ app.use(express.json());
 app.set('etag', false);
 app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private'); res.set('Pragma', 'no-cache'); next(); });
 app.get('/app.js', async (_req, res, next) => { try { const [core, adminUi] = await Promise.all([readFile('public/app.js', 'utf8'), readFile('public/admin-dashboard.js', 'utf8')]); res.set('Cache-Control', 'no-store').type('application/javascript').send(`${core}\n${adminUi}`); } catch (error) { next(error); } });
+app.get('/admin/', (_req, res) => res.redirect(302, '/admin'));
 app.get('/admin', async (_req, res, next) => { try { const html = await readFile(new URL('./public/index.html', import.meta.url), 'utf8'); const adminHtml = html.replace('<script src="/app.js"></script>', '<script>if(location.hash!=="#admin")history.replaceState(null,"",location.pathname+"#admin")</script><script src="/app.js"></script>'); res.set('Cache-Control', 'no-store').type('html').send(adminHtml); } catch (error) { next(error); } });
 app.get('/', async (_req, res, next) => { try { if (!(await isMaintenanceOn())) return next(); res.status(503).set('Cache-Control', 'no-store').type('html').send(maintenancePage); } catch (error) { next(error); } });
 app.use(async (req, res, next) => {
-  if (req.path === '/admin' || req.path === '/health' || req.path === '/webhooks/hashpay') return next();
+  if (/^\/admin\/?$/i.test(req.path) || req.path === '/health' || req.path === '/webhooks/hashpay') return next();
   const staticAsset = req.method === 'GET' && /^\/(?:app\.js|styles\.css|font\.css|xcrow-logo(?:-mark|-transparent)?\.png|support-bot\.svg)$/.test(req.path);
   if (staticAsset) return next();
   const adminApi = req.path.startsWith('/api/admin/') || req.path === '/api/auth/admin-login';
